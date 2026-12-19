@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Year 1 Chem + Biochem Graph</title>
+  <style>
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: #0f172a; color: #f8fafc; display: flex; height: 100vh; overflow: hidden; }
+    aside { width: 330px; background: #1e293b; border-right: 1px solid #334155; padding: 16px; display: flex; flex-direction: column; gap: 10px; overflow-y: auto; }
+    main { flex: 1; position: relative; }
+    svg { width: 100%; height: 100%; background: radial-gradient(circle at center, #1e293b 0%, #0f172a 100%); }
+    h2 { margin: 0; font-size: 1.05rem; color: #f9a8d4; }
+    input, select, textarea, button { width: 100%; border-radius: 8px; border: 1px solid #475569; background: #0f172a; color: #f8fafc; padding: 8px 10px; font-size: 0.85rem; }
+    button { background: #ec4899; border: none; font-weight: 600; cursor: pointer; }
+    button.secondary { background: #334155; }
+    .row { display: flex; gap: 6px; }
+    .item { background: #0f172a; border: 1px solid #334155; border-radius: 8px; padding: 9px; margin-bottom: 6px; cursor: pointer; }
+    .tag { display: inline-block; font-size: 0.68rem; padding: 2px 7px; border-radius: 999px; margin-top: 4px; }
+    .GenChem { background: #38bdf822; color: #7dd3fc; }
+    .Biochem { background: #f472b622; color: #f9a8d4; }
+    #drawer { position: absolute; top: 16px; right: 16px; width: 340px; max-height: calc(100vh - 32px); overflow-y: auto; background: #1e293bf2; border: 1px solid #475569; border-radius: 12px; padding: 16px; display: none; }
+    .link { color: #38bdf8; text-decoration: underline; cursor: pointer; }
+    .card { background: #0f172a; border-radius: 8px; padding: 8px; margin-top: 6px; font-size: 0.82rem; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <aside>
+    <h2>Biochem x GenChem Graph</h2>
+    <div class="row">
+      <select id="filterSubject" onchange="render()">
+        <option value="ALL">ทุกวิชา</option>
+        <option value="Biochem">Biochem</option>
+        <option value="GenChem">GenChem</option>
+      </select>
+      <button class="secondary" onclick="exportCSV()">Export CSV</button>
+    </div>
+
+    <input id="titleInput" placeholder="ชื่อโหนดใหม่ เช่น Citric Acid Cycle" />
+    <select id="subjectInput">
+      <option value="Biochem">Biochem</option>
+      <option value="GenChem">GenChem</option>
+    </select>
+    <textarea id="contentInput" rows="3" placeholder="สรุปสั้น ๆ ใช้ [[ชื่อโหนด]] เพื่อเชื่อม"></textarea>
+    <input id="compareInput" placeholder="ตารางเทียบสั้น ๆ (A | B)" />
+    <button onclick="addNode()">+ เพิ่มโหนด</button>
+
+    <div id="list"></div>
+  </aside>
+
+  <main>
+    <svg id="svg"></svg>
+    <div id="drawer">
+      <div class="row" style="justify-content:space-between; align-items:center;">
+        <h3 id="dTitle" style="margin:0;"></h3>
+        <button class="secondary" style="width:auto; padding:4px 8px;" onclick="closeDrawer()">✕</button>
+      </div>
+      <div id="dSub" class="tag"></div>
+      <p id="dContent" style="font-size:0.88rem; line-height:1.55;"></p>
+      <div id="dCompare" style="background:#0f172a; padding:8px; border-radius:8px; font-size:0.8rem; color:#fde68a;"></div>
+      <div id="dRecall"></div>
+    </div>
+  </main>
+
+  <script>
+    const KEY = "chem_biochem_graph_v1";
+    let state = { nodes: [] };
+    let selectedId = null;
+
+    async function init() {
+      const saved = localStorage.getItem(KEY);
+      if (saved) {
+        state = JSON.parse(saved);
+      } else {
+        const res = await fetch("./data.json");
+        state = await res.json();
+        save();
+      }
+      render();
+    }
+
+    function save() {
+      localStorage.setItem(KEY, JSON.stringify(state));
+    }
+
+    function addNode() {
+      const title = titleInput.value.trim();
+      if (!title) return;
+      state.nodes.push({
+        id: title.toLowerCase().replace(/[^a-z0-9]+/g, "-") + "-" + Date.now().toString().slice(-3),
+        title,
+        subject: subjectInput.value,
+        content: contentInput.value.trim(),
+        compare: compareInput.value.trim(),
+        recall: []
+      });
+      titleInput.value = contentInput.value = compareInput.value = "";
+      save();
+      render();
+    }
+
+    function getVisibleNodes() {
+      const f = filterSubject.value;
+      return f === "ALL" ? state.nodes : state.nodes.filter(n => n.subject === f);
+    }
+
+    function extractEdges(nodes) {
+      const byTitle = new Map(state.nodes.map(n => [n.title.toLowerCase(), n.id]));
+      const edges = [];
+      nodes.forEach(n => {
+        for (const m of n.content.matchAll(/\[\[(.*?)\]\]/g)) {
+          const target = byTitle.get(m[1].trim().toLowerCase());
+          if (target && nodes.some(x => x.id === target)) {
+            edges.push([n.id, target]);
+          }
+        }
+      });
+      return edges;
+    }
+
+    function render() {
+      const nodes = getVisibleNodes();
+      list.innerHTML = "";
+      nodes.forEach(n => {
+        const el = document.createElement("div");
+        el.className = "item";
+        el.onclick = () => openDrawer(n.id);
+        el.innerHTML = `<div style="font-weight:600; font-size:0.88rem;">${n.title}</div><span class="tag ${n.subject}">${n.subject}</span>`;
+        list.appendChild(el);
+      });
+
+      const w = svg.clientWidth || 900, h = svg.clientHeight || 650;
+      const cx = w / 2, cy = h / 2, r = Math.min(w, h) * 0.34;
+      const pos = new Map();
+      nodes.forEach((n, i) => {
+        const a = (i / Math.max(nodes.length, 1)) * Math.PI * 2 - Math.PI / 2;
+        pos.set(n.id, { x: cx + r * Math.cos(a), y: cy + r * Math.sin(a) });
+      });
+
+      const edges = extractEdges(nodes);
+      let out = edges.map(([a, b]) => {
+        const pa = pos.get(a), pb = pos.get(b);
+        return `<line x1="${pa.x}" y1="${pa.y}" x2="${pb.x}" y2="${pb.y}" stroke="#64748b" stroke-width="1.5" stroke-dasharray="4 3" />`;
+      }).join("");
+
+      nodes.forEach(n => {
+        const p = pos.get(n.id);
+        const stroke = n.subject === "Biochem" ? "#f472b6" : "#38bdf8";
+        out += `<g style="cursor:pointer" onclick="openDrawer('${n.id}')">
+          <circle cx="${p.x}" cy="${p.y}" r="${selectedId === n.id ? 25 : 19}" fill="${stroke}33" stroke="${stroke}" stroke-width="2" />
+          <text x="${p.x}" y="${p.y + 34}" text-anchor="middle" fill="#f8fafc" font-size="12">${n.title}</text>
+        </g>`;
+      });
+      svg.innerHTML = out;
+    }
+
+    function openDrawer(id) {
+      selectedId = id;
+      const n = state.nodes.find(x => x.id === id);
+      if (!n) return;
+      drawer.style.display = "block";
+      dTitle.textContent = n.title;
+      dSub.textContent = n.subject;
+      dSub.className = "tag " + n.subject;
+      dContent.innerHTML = n.content.replace(/\[\[(.*?)\]\]/g, (_, name) => {
+        const target = state.nodes.find(x => x.title.toLowerCase() === name.trim().toLowerCase());
+        return target ? `<span class="link" onclick="openDrawer('${target.id}')">${name}</span>` : name;
+      });
+      dCompare.textContent = n.compare ? "เทียบ: " + n.compare : "";
+      dRecall.innerHTML = (n.recall || []).map(r =>
+        `<div class="card" onclick="this.querySelector('span').style.display = this.querySelector('span').style.display === 'none' ? 'inline' : 'none'">
+          <b>Q:</b> ${r.q}<br><span style="display:none; color:#4ade80;"><b>A:</b> ${r.a}</span>
+        </div>`
+      ).join("");
+      render();
+    }
+
+    function closeDrawer() {
+      selectedId = null;
+      drawer.style.display = "none";
+      render();
+    }
+
+    function exportCSV() {
+      const rows = ["Front,Back,Deck"];
+      state.nodes.forEach(n => {
+        (n.recall || []).forEach(r => {
+          rows.push(`${r.q.replace(/,/g, " ")},${r.a.replace(/,/g, " ")},${n.subject}`);
+        });
+      });
+      const blob = new Blob([rows.join("\n")], { type: "text/csv;charset=utf-8;" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "biochem-genchem-flashcards.csv";
+      a.click();
+    }
+
+    window.addEventListener("resize", render);
+    init();
+  </script>
+</body>
+</html>

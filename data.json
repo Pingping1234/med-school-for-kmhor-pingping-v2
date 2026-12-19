@@ -1,0 +1,85 @@
+{
+  "nodes": [
+    {
+      "id": "acid-base-buffer",
+      "title": "Acid-Base & Buffers",
+      "subject": "GenChem",
+      "content": "สมดุลกรด-เบสและระบบบัฟเฟอร์ เชื่อมกับ [[Henderson-Hasselbalch]] และ [[Amino Acids & pKa]] ในเลือด",
+      "compare": "กรดอ่อน: แตกตัวบางส่วน | บัฟเฟอร์: ต้านการเปลี่ยน pH เมื่อเติมกรด/เบสเล็กน้อย",
+      "recall": [
+        { "q": "ระบบบัฟเฟอร์หลักในพลาสมาคืออะไร", "a": "H2CO3 / HCO3-" },
+        { "q": "ช่วงต้านทาน pH ของบัฟเฟอร์อยู่รอบค่าใด", "a": "pKa +- 1" }
+      ]
+    },
+    {
+      "id": "henderson-hasselbalch",
+      "title": "Henderson-Hasselbalch",
+      "subject": "GenChem",
+      "content": "ความสัมพันธ์ระหว่าง pH, pKa และสัดส่วนฐานคู่กับกรดคู่ เชื่อมกับ [[Acid-Base & Buffers]] และ [[Enzyme Kinetics]]",
+      "compare": "pH สูงกว่า pKa: รูป deprotonated เด่น | pH ต่ำกว่า pKa: รูป protonated เด่น",
+      "recall": [
+        { "q": "เมื่อ pH เท่ากับ pKa สัดส่วน A- ต่อ HA เป็นเท่าใด", "a": "1 ต่อ 1" }
+      ]
+    },
+    {
+      "id": "thermodynamics-dg",
+      "title": "Thermodynamics & Delta G",
+      "subject": "GenChem",
+      "content": "พลังงานกิบส์บอกทิศทางปฏิกิริยา เชื่อมกับ [[ATP & Bioenergetics]] และ [[Glycolysis]]",
+      "compare": "Delta G ลบ: exergonic เกิดได้เอง | Delta G บวก: endergonic ต้องใช้พลังงานคู่",
+      "recall": [
+        { "q": "ปฏิกิริยาที่มี Delta G เป็นลบเรียกว่าอะไร", "a": "Exergonic reaction" }
+      ]
+    },
+    {
+      "id": "amino-acids-pka",
+      "title": "Amino Acids & pKa",
+      "subject": "Biochem",
+      "content": "ประจุของกรดอะมิโนตาม pH และจุด pI เชื่อมกับ [[Acid-Base & Buffers]] และ [[Protein Structure]]",
+      "compare": "กรดอะมิโนมีหมู่ R เป็นกรด: pI ต่ำ | หมู่ R เป็นเบส: pI สูง",
+      "recall": [
+        { "q": "จุดที่กรดอะมิโนมีประจุสุทธิเป็นศูนย์เรียกว่าอะไร", "a": "Isoelectric point (pI)" }
+      ]
+    },
+    {
+      "id": "protein-structure",
+      "title": "Protein Structure",
+      "subject": "Biochem",
+      "content": "ระดับโครงสร้าง 1-4 และแรงยึดเหนี่ยว เชื่อมกับ [[Amino Acids & pKa]] และ [[Enzyme Kinetics]]",
+      "compare": "Primary: peptide bond | Secondary: H-bond | Tertiary/Quaternary: hydrophobic, disulfide, ionic",
+      "recall": [
+        { "q": "พันธะหลักที่เชื่อมกรดอะมิโนในโครงสร้างปฐมภูมิคืออะไร", "a": "Peptide bond" }
+      ]
+    },
+    {
+      "id": "enzyme-kinetics",
+      "title": "Enzyme Kinetics",
+      "subject": "Biochem",
+      "content": "จลนพลศาสตร์ของเอนไซม์ Km, Vmax และการยับยั้ง เชื่อมกับ [[Henderson-Hasselbalch]] และ [[Protein Structure]]",
+      "compare": "Competitive inhibitor: Km เพิ่ม Vmax คงที่ | Noncompetitive: Km คงที่ Vmax ลด",
+      "recall": [
+        { "q": "Km สื่อถึงอะไรในเชิงสัมพรรคภาพ", "a": "ความเข้มข้นซับสเตรตที่อัตราเป็นครึ่งหนึ่งของ Vmax" }
+      ]
+    },
+    {
+      "id": "atp-bioenergetics",
+      "title": "ATP & Bioenergetics",
+      "subject": "Biochem",
+      "content": "การถ่ายโอนหมู่ฟอสเฟตและ coupling เชื่อมกับ [[Thermodynamics & Delta G]] และ [[Glycolysis]]",
+      "compare": "Substrate-level phosphorylation: โอนตรง | Oxidative phosphorylation: ผ่าน ETC",
+      "recall": [
+        { "q": "หน่วยเงินตราพลังงานหลักของเซลล์คืออะไร", "a": "ATP" }
+      ]
+    },
+    {
+      "id": "glycolysis",
+      "title": "Glycolysis",
+      "subject": "Biochem",
+      "content": "สลายกลูโคสใน cytosol ได้ pyruvate เชื่อมกับ [[Thermodynamics & Delta G]] และ [[ATP & Bioenergetics]]",
+      "compare": "Aerobic: เข้า TCA และ ETC | Anaerobic: เปลี่ยนเป็น lactate ในเซลล์สัตว์",
+      "recall": [
+        { "q": "Glycolysis เกิดขึ้นที่ส่วนใดของเซลล์", "a": "Cytosol" }
+      ]
+    }
+  ]
+}
